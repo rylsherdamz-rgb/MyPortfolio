@@ -5,6 +5,8 @@ export type Project = {
   tech: string[]
   link: string
   projectURL?: string
+  // Same-site page with store, privacy and support details for a published app.
+  appPage?: string
 }
 
 export const projects: Project[] = [
@@ -30,6 +32,7 @@ export const projects: Project[] = [
     image: "/yuwi/yuwi.png",
     tech: ["React Native", "Expo", "NativeWind", "Gemini API"],
     link: "https://yuwi-website.vercel.app/",
+    appPage: "/apps/yuwi",
   },
   {
     title: "AR-Tetris",

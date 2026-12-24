@@ -25,7 +25,7 @@ export function AppCard({ app }: { app: PublishedApp }) {
                 app.status === "live" ? "bg-accent text-white" : "bg-white text-neutral-500"
               }`}
             >
-              {app.status === "live" ? "Live" : "Coming soon"}
+              {app.status === "live" ? "Live" : app.status === "testing" ? "Closed testing" : "Coming soon"}
             </span>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">

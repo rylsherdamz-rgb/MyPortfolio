@@ -7,7 +7,7 @@ export default function StoreButton({ app }: { app: PublishedApp }) {
       <SiGoogleplay className="h-5 w-5" />
       <span className="flex flex-col leading-none">
         <span className="text-[9px] tracking-[0.2em] opacity-80">
-          {app.status === "live" ? "Get it on" : "Coming soon to"}
+          {app.status === "live" ? "Get it on" : app.status === "testing" ? "Testing on" : "Coming soon to"}
         </span>
         <span className="mt-1 text-sm">Google Play</span>
       </span>
