@@ -263,7 +263,6 @@ export const apps: PublishedApp[] = [
       { name: "iPhone & iPad", status: "Coming soon" },
     ],
     playStoreUrl: "https://play.google.com/store/apps/details?id=com.rylsherdamz.yuwi",
-    sourceUrl: "https://github.com/rylsherdamz-rgb/Yuwi",
     minAndroid: "Android 7.0+",
     supportEmail: YUWI_SUPPORT_EMAIL,
     features: [
