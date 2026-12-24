@@ -26,7 +26,7 @@ export default async function PrivacyPage({ params }: Props) {
       app={app}
       eyebrow="Privacy policy"
       title={`${app.name} Privacy Policy`}
-      intro={`This policy explains what data ${app.name} (${app.packageName}) uses, where it goes and how you control it.`}
+      intro={app.privacyIntro ?? `This policy explains what data ${app.name} (${app.packageName}) uses, where it goes and how you control it.`}
       sections={app.privacy}
     />
   )

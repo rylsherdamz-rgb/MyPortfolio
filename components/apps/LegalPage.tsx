@@ -1,10 +1,35 @@
 import Image from "next/image"
 import Link from "next/link"
+import { Fragment } from "react"
 import { ArrowLeft } from "lucide-react"
 import AppShell from "@/components/apps/AppShell"
 import { developer, type PolicySection, type PublishedApp } from "@/constants/apps"
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
+
+// Turn bare URLs and email addresses in policy text into links.
+const linkPattern = /(https?:\/\/[^\s,;]+[^\s,;.)]|[\w.+-]+@[\w-]+\.[\w.-]*\w)/g
+
+function Linkified({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(linkPattern).map((part, i) =>
+        i % 2 === 1 ? (
+          <a
+            key={i}
+            href={part.includes("@") && !part.startsWith("http") ? `mailto:${part}` : part}
+            className="break-words text-accent underline underline-offset-4"
+            {...(part.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
+            {part}
+          </a>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        )
+      )}
+    </>
+  )
+}
 
 export function formatDate(iso: string) {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
@@ -30,6 +55,7 @@ export default function LegalPage({
   updated?: string
   sections: PolicySection[]
 }) {
+  const contactEmail = app.supportEmail ?? developer.email
   return (
     <AppShell>
       <article className="mx-auto w-full max-w-3xl px-6 py-16 md:py-20">
@@ -57,7 +83,8 @@ export default function LegalPage({
             {title}
           </h1>
           <p className="font-mono text-xs uppercase tracking-widest text-neutral-500">
-            Last updated {formatDate(updated)}
+            {app.legalVersion ? "Effective" : "Last updated"} {formatDate(updated)}
+            {app.legalVersion ? ` · ${app.legalVersion}` : null}
           </p>
           {intro ? <p className="leading-relaxed text-neutral-600">{intro}</p> : null}
         </header>
@@ -85,32 +112,37 @@ export default function LegalPage({
               </h2>
               {s.paragraphs?.map((p) => (
                 <p key={p} className="mt-3 leading-relaxed text-neutral-700">
-                  {p}
+                  <Linkified text={p} />
                 </p>
               ))}
               {s.bullets ? (
                 <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 leading-relaxed text-neutral-700 marker:text-accent">
                   {s.bullets.map((b) => (
-                    <li key={b}>{b}</li>
+                    <li key={b}>
+                      <Linkified text={b} />
+                    </li>
                   ))}
                 </ul>
               ) : null}
             </section>
           ))}
 
-          <section id="contact" className="scroll-mt-24 border-2 border-[var(--line)] bg-white p-6 shadow-[3px_3px_0_0_var(--shadow-hard)]">
-            <h2 className="font-display text-2xl uppercase text-black">Contact</h2>
-            <p className="mt-3 leading-relaxed text-neutral-700">
-              {developer.name} · {developer.location}
-              <br />
-              <a
-                href={`mailto:${developer.email}?subject=${encodeURIComponent(`${app.name}: ${title}`)}`}
-                className="font-semibold text-accent underline underline-offset-4"
-              >
-                {developer.email}
-              </a>
-            </p>
-          </section>
+          {/* Skip the box when the document already ends with its own Contact section. */}
+          {sections.some((s) => slugify(s.heading) === "contact") ? null : (
+            <section id="contact" className="scroll-mt-24 border-2 border-[var(--line)] bg-white p-6 shadow-[3px_3px_0_0_var(--shadow-hard)]">
+              <h2 className="font-display text-2xl uppercase text-black">Contact</h2>
+              <p className="mt-3 leading-relaxed text-neutral-700">
+                {developer.name} · {developer.location}
+                <br />
+                <a
+                  href={`mailto:${contactEmail}?subject=${encodeURIComponent(`${app.name}: ${title}`)}`}
+                  className="font-semibold text-accent underline underline-offset-4"
+                >
+                  {contactEmail}
+                </a>
+              </p>
+            </section>
+          )}
         </div>
       </article>
     </AppShell>

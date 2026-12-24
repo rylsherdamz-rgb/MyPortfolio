@@ -30,6 +30,7 @@ const legalLinks = [
 export default async function AppPage({ params }: Props) {
   const app = getApp((await params).slug)
   if (!app) notFound()
+  const supportEmail = app.supportEmail ?? developer.email
 
   return (
     <AppShell>
@@ -79,6 +80,41 @@ export default async function AppPage({ params }: Props) {
             </div>
           </div>
         </section>
+
+        {app.banner ? (
+          <section className="mt-12">
+            <Image
+              src={app.banner.src}
+              alt={app.banner.alt}
+              width={app.banner.width}
+              height={app.banner.height}
+              priority
+              sizes="(min-width: 1152px) 1056px, 100vw"
+              className="h-auto w-full border-2 border-[var(--line)] shadow-[5px_5px_0_0_var(--shadow-hard)]"
+            />
+          </section>
+        ) : null}
+
+        {app.platforms ? (
+          <section aria-label="Platforms" className="mt-10">
+            <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500">
+              Platforms
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-3">
+              {app.platforms.map((p) => (
+                <li
+                  key={p.name}
+                  className="flex items-center gap-2 border-2 border-[var(--line)] bg-white px-4 py-2 text-sm shadow-[3px_3px_0_0_var(--shadow-hard)]"
+                >
+                  <span className="font-semibold text-black">{p.name}</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent">
+                    {p.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* Screenshots: scrolls sideways inside its own strip, never the page.
             Size lives on the <li>: scrollcraft.css sets an unlayered
@@ -175,7 +211,8 @@ export default async function AppPage({ params }: Props) {
                 href={`/apps/${app.slug}/${path}`}
                 className="flex items-center gap-3 border-2 border-[var(--line)] bg-white px-5 py-4 font-semibold text-black shadow-[3px_3px_0_0_var(--shadow-hard)] transition-transform hover:-translate-y-0.5"
               >
-                <Icon className="h-5 w-5 text-accent" /> {label}
+                <Icon className="h-5 w-5 text-accent" />{" "}
+                {path === "terms" && app.terms ? app.terms.title : label}
               </Link>
             ))}
           </div>
@@ -190,13 +227,13 @@ export default async function AppPage({ params }: Props) {
               within a few days.
             </p>
             <a
-              href={`mailto:${developer.email}?subject=${encodeURIComponent(`${app.name} support`)}`}
+              href={`mailto:${supportEmail}?subject=${encodeURIComponent(`${app.name} support`)}`}
               className="btn-accent-hover mt-5 inline-flex max-w-full items-center gap-2 break-all border-2 border-[var(--line)] bg-accent px-5 py-3 font-mono text-xs font-bold uppercase tracking-widest text-white shadow-[3px_3px_0_0_var(--shadow-hard)]"
             >
               <Mail className="h-4 w-4 shrink-0" /> Email support
             </a>
             <p className="mt-4 font-mono text-[10px] uppercase tracking-widest text-neutral-500">
-              {developer.email}
+              {supportEmail}
               <br />
               Developer: {developer.name} · {developer.location}
             </p>

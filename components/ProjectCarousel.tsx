@@ -1,6 +1,6 @@
 "use client"
 
-import { Github, ArrowUpRight, FolderOpen } from "lucide-react"
+import { Github, ArrowUpRight, FolderOpen, Smartphone } from "lucide-react"
 import Image from "next/image"
 import { projects } from "@/constants/projects"
 import SectionHeader from "@/components/SectionHeader"
@@ -104,6 +104,23 @@ export default function ProjectCarousel() {
                           <Github size={14} />
                           <span>Code</span>
                         </button>
+                      ) : null}
+                      {project.appPage ? (
+                        // Plain <a> for a full page load: ScrollCraft mounts once per document.
+                        <a
+                          href={project.appPage}
+                          className="
+                          flex items-center justify-center gap-2
+                          border-2 border-[var(--line)] bg-white
+                          px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-black
+                          shadow-[3px_3px_0_0_var(--shadow-hard)]
+                          transition-transform hover:-translate-y-0.5 hover:bg-neutral-100
+                          active:translate-y-0
+                        "
+                        >
+                          <Smartphone size={14} />
+                          <span>App</span>
+                        </a>
                       ) : null}
                       <button
                         onClick={() => handleLink(project.link)}

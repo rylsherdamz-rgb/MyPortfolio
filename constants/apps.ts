@@ -1,5 +1,12 @@
 import type { Metadata } from "next"
 import { email } from "@/constants/socials"
+import {
+  YUWI_LEGAL_EFFECTIVE_DATE,
+  YUWI_LEGAL_VERSION,
+  YUWI_SUPPORT_EMAIL,
+  yuwiPrivacy,
+  yuwiTerms,
+} from "@/constants/yuwiLegal"
 
 export const developer = {
   name: "Richie Christian De Guzman",
@@ -24,8 +31,14 @@ export type PublishedApp = {
   screenshots: { src: string; alt: string }[]
   category: string
   packageName: string
-  // "coming-soon" hides the Play Store button until the listing is live.
-  status: "live" | "coming-soon"
+  // Anything but "live" hides the Play Store button until the listing is public.
+  status: "live" | "testing" | "coming-soon"
+  // Shown as a "Platforms" list on the app page, e.g. Android: Closed testing.
+  platforms?: { name: string; status: string }[]
+  // Wide store graphic shown under the hero (1024x500).
+  banner?: { src: string; alt: string; width: number; height: number }
+  // Support address for this app if it differs from developer.email.
+  supportEmail?: string
   playStoreUrl: string
   sourceUrl?: string
   minAndroid: string
@@ -35,7 +48,13 @@ export type PublishedApp = {
   // ISO date. Bump it whenever the policy text changes.
   policyUpdated: string
   privacy: PolicySection[]
+  // Overrides the generated intro line on the privacy page.
+  privacyIntro?: string
+  // e.g. "Version 3": shown next to the date on the legal pages.
+  legalVersion?: string
   extraTerms?: PolicySection[]
+  // App-specific terms that replace baseTerms() entirely (the in-app copy must match).
+  terms?: { title: string; intro?: string; sections: PolicySection[] }
   // intro is app-specific on purpose: Google reviews the deletion page.
   deletion: { intro: string; steps: string[]; notes: string[] }
 }
@@ -219,6 +238,96 @@ export const apps: PublishedApp[] = [
         "Backup files you exported yourself are not touched. Delete them from wherever you saved them.",
         "Data you synced to your phone's calendars, Notion or Todoist stays in those services. Remove it there, and revoke the tokens you created for Seishin in their settings.",
         "There is no Seishin account and no server copy, so there is nothing for me to delete on my side. You can still email me and I'll confirm that.",
+      ],
+    },
+  },
+  {
+    slug: "yuwi",
+    name: "Yuwi",
+    tagline: "Turn your notes into quizzes & flashcards.",
+    description:
+      "Yuwi is a study app that takes the material you already have, like lecture slides, textbook pages, PDFs or your own typed notes, and turns it into quizzes and flashcards. Snap a photo, open a PDF or paste text, pick how many questions you want, and review with spaced repetition. No account required.",
+    icon: "/apps/yuwi/icon.png",
+    screenshots: [],
+    banner: {
+      src: "/apps/yuwi/feature-graphic.png",
+      alt: "Yuwi: Turn your notes into quizzes & flashcards",
+      width: 1024,
+      height: 500,
+    },
+    category: "Education",
+    packageName: "com.rylsherdamz.yuwi",
+    status: "testing",
+    platforms: [
+      { name: "Android", status: "Closed testing" },
+      { name: "iPhone & iPad", status: "Coming soon" },
+    ],
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.rylsherdamz.yuwi",
+    minAndroid: "Android 7.0+",
+    supportEmail: YUWI_SUPPORT_EMAIL,
+    features: [
+      {
+        title: "Capture from anywhere",
+        body: "Scan a page with the camera, pick photos from your gallery or open a PDF. Text recognition runs on your device, then flows straight into generation. You can also just paste your notes.",
+      },
+      {
+        title: "Quizzes and flashcards",
+        body: "Choose the question count and difficulty and generate a quiz, a flashcard deck or both from the same source, in the foreground or in the background.",
+      },
+      {
+        title: "Spaced-repetition review",
+        body: "Cards come back on a schedule so you review just before you forget. Study decks, run a flashcard quiz or mix decks together, and see what's sticking.",
+      },
+      {
+        title: "Your choice of AI",
+        body: "Yuwi Cloud includes a small free monthly allowance, with more through the optional Yuwi Pro subscription. On Android you can also run a downloaded on-device model, free and unlimited, or bring your own key for Gemini, Groq, OpenRouter, Mistral, NVIDIA NIM or any OpenAI-compatible service.",
+      },
+      {
+        title: "Read aloud",
+        body: "Audiobook mode reads text from your PDFs aloud, and review can read questions and answers to you, with play, pause, skip and speed controls.",
+      },
+      {
+        title: "Streaks and XP",
+        body: "Earn XP every session and keep a study streak going. Your history, decks and settings stay on your device.",
+      },
+    ],
+    permissions: [
+      { name: "Camera", why: "Scan pages for text. Only used when you choose to scan; images are read on the device and never uploaded." },
+      { name: "Photos (system photo picker)", why: "Yuwi only sees the specific images you pick. There is no access to your whole library." },
+      { name: "Notifications", why: "Tell you when a quiz finishes generating in the background or a model download completes. Created on the device; no push service." },
+      { name: "Internet", why: "Cloud AI requests, your own provider key if you add one, the on-device model catalog and downloads, and subscription checks." },
+      { name: "Google Play billing", why: "Only for the optional Yuwi Pro subscription. Payment is handled by Google Play." },
+    ],
+    dataSafety: [
+      { label: "Account required", value: "No" },
+      { label: "Ads, analytics or tracking", value: "None" },
+      { label: "Quizzes, decks and history", value: "Stored on your device" },
+      { label: "Photos and PDFs", value: "Read on the device, never uploaded" },
+      { label: "On-device AI", value: "Nothing leaves your phone" },
+      { label: "Yuwi Cloud", value: "Your text is processed, not stored" },
+      { label: "Your own API key", value: "Sent only to the provider you chose" },
+      { label: "Payments", value: "Google Play (or the App Store)" },
+      { label: "Delete everything", value: "Settings → Privacy & Legal → Delete All Data" },
+    ],
+    // Effective date of the in-app legal text (LEGAL_EFFECTIVE_DATE).
+    policyUpdated: new Date(`${YUWI_LEGAL_EFFECTIVE_DATE} UTC`).toISOString().slice(0, 10),
+    legalVersion: `Version ${YUWI_LEGAL_VERSION}`,
+    privacyIntro: yuwiPrivacy.summary,
+    privacy: yuwiPrivacy.sections,
+    terms: { title: "Terms of Service", intro: yuwiTerms.summary, sections: yuwiTerms.sections },
+    deletion: {
+      intro:
+        "Yuwi has no account. Your study material lives on your device, so you can erase it yourself in seconds.",
+      steps: [
+        "Open Yuwi and go to Settings → Privacy & Legal.",
+        "Tap Delete All Data and confirm.",
+        "Your quizzes, flashcard decks, review history, XP and streaks, saved API key, downloaded models and settings are erased from the device.",
+      ],
+      notes: [
+        "Uninstalling Yuwi also removes all of its data from the device.",
+        "Yuwi never stores your study material on a server. Cloud AI usage counters are deleted automatically after about two months. To have them deleted sooner, email the Support ID shown in Settings → Cloud AI.",
+        "Deleting data or uninstalling does not cancel Yuwi Pro. Cancel in Google Play → Payments & subscriptions (or on iPhone and iPad in Settings → your name → Subscriptions).",
+        "Subscription records are kept by Google Play or the App Store and by RevenueCat as required for billing, tax and refunds.",
       ],
     },
   },
